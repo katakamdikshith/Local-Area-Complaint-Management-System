@@ -108,3 +108,123 @@ LocalAreaComplaintManagementSystem
     │   └── resources
     │       └── application.properties
     └── test
+        └── java
+            └── com
+                └── LocalAreaComplaintManagementSystemApplicationTests.java
+
+```
+| Package | Responsibility |
+| --- | --- |
+| `controller` | HTTP endpoints for residents and admins |
+| `service` | Service interfaces |
+| `serviceImpl` | Business logic for save, search, and status update |
+| `dao` | Spring Data JPA repositories |
+| `entity` | Database tables: `Residents`, `Complaints`, `Admin` |
+| `dto` | JSON request and response models |
+| `builder` | Maps DTOs to entities and entities to response DTOs |
+| `enums` | Complaint status and priority |
+| `exceptions` | Not-found exception and the global handler |
+## Database tables
+**Residents**
+- `residentId` — primary key
+- `name` — required and unique
+- `area`
+- `streetNumber`
+- `houseNumber`
+- `phoneNumber`
+- `password`
+**Complaints**
+- `complaintId` — primary key
+- `title`
+- `description`
+- `status` — `PENDING`, `PROCESSING`, `COMPLETED`, or `REJECTED`
+- `priority` — `HIGH`, `NORMAL`, or `LOW`
+- `Resident_Id` — foreign key to the resident who raised the complaint
+**Admin**
+- `adminId` — primary key
+- `adminName` — required and unique
+- `password`
+Hibernate updates the schema on startup (`spring.jpa.hibernate.ddl-auto=update`). Create the MySQL database before the first run. The configured database name is `localarea`.
+## API endpoints
+Base URL: `http://localhost:8080`
+### Resident
+| Method | Path | Description |
+| --- | --- | --- |
+| `POST` | `/Resident/login` | Register a resident and return the saved profile |
+| `POST` | `/Resident/submitComplaint` | Create a complaint for a resident id |
+| `GET` | `/Resident/viewComplaint/{id}` | Open complaints for that resident (status is not `COMPLETED`) |
+| `GET` | `/Resident/viewComplaintsCompleted/{id}` | Completed complaints for that resident |
+Register a resident:
+```json
+{
+  "name": "Ravi Kumar",
+  
+  "area": "Madhapur",
+  "streetNumber": 12,
+  "houseNumber": "4B",
+  "phoneNumber": 9876543210,
+  "password": "resident123"
+}
+```
+Submit a complaint. `residentId` must already exist.
+```json
+{
+  "title": "Street light not working",
+  "description": "The light near house 4B has been off for three days.",
+  "priority": "HIGH",
+  "residentId": 1
+}
+```
+### Admin
+| Method | Path | Description |
+| --- | --- | --- |
+| `POST` | `/Admin/addAdmin` | Save an area admin |
+| `GET` | `/Admin/viewAllCompaints` | Complaints whose status is not `COMPLETED` |
+| `PUT` | `/Admin/updateComplaint/{complaintId}` | Change the status of one complaint |
+Add an admin:
+```json
+{
+  "adminName": "area.admin",
+  "password": "admin123"
+}
+```
+Update a complaint:
+```json
+{
+  "status": "PROCESSING"
+}
+```
+Allowed values for `status` are `PENDING`, `PROCESSING`, `COMPLETED`, and `REJECTED`.
+## How to run
+1. Install **JDK 21**, **Maven** (or use the included wrapper), and **MySQL**.
+2. Create the database:
+```sql
+CREATE DATABASE localarea;
+```
+3. Set the MySQL username, password, and URL in `src/main/resources/application.properties`. Do not commit a real password to GitHub. Keep credentials only on your machine.
+```properties
+spring.datasource.username=root
+spring.datasource.password=your_password
+spring.datasource.url=jdbc:mysql://localhost:3306/localarea
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+```
+4. Start the application from the project folder:
+```bash
+./mvnw spring-boot:run
+```
+On Windows:
+```bash
+mvnw.cmd spring-boot:run
+```
+5. Open Swagger UI at [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html).
+The server uses port **8080**.
+## Suggested flow
+1. `POST /Resident/login` and note the returned `residentId`.
+2. `POST /Resident/submitComplaint` with that `residentId`. The status is `PENDING`.
+3. `GET /Resident/viewComplaint/{id}` to see complaints that are not completed.
+4. `POST /Admin/addAdmin` to create an admin.
+5. `GET /Admin/viewAllCompaints` to see open complaints.
+6. `PUT /Admin/updateComplaint/{complaintId}` with `"status": "COMPLETED"`.
+7. `GET /Resident/viewComplaintsCompleted/{id}` to see that resident’s completed complaints.
