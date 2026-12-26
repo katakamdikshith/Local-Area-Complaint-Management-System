@@ -139,15 +139,16 @@ The application follows a layered architecture to separate responsibilities and 
                    ▼
               MYSQL DATABASE
 
-📂 Project Structure
 
+## 📂 Project Structure
+
+```text
 LocalAreaComplaintManagementSystem
 │
 ├── src
 │   ├── main
 │   │   ├── java
 │   │   │   └── com
-│   │   │       │
 │   │   │       ├── builder
 │   │   │       │   ├── ComplaintBuilder.java
 │   │   │       │   └── ResidentBuilder.java
@@ -175,21 +176,9 @@ LocalAreaComplaintManagementSystem
 │   │   │       │   └── Resident.java
 │   │   │       │
 │   │   │       ├── enums
-│   │   │       │   ├── ComplaintEnum.java
-│   │   │       │   └── ComplaintPriority.java
-│   │   │       │
 │   │   │       ├── exceptions
-│   │   │       │   ├── GobalExceptionHandler.java
-│   │   │       │   └── NoDataFoundException.java
-│   │   │       │
 │   │   │       ├── service
-│   │   │       │   ├── ComplaintService.java
-│   │   │       │   └── ResidentService.java
-│   │   │       │
 │   │   │       └── serviceImpl
-│   │   │           ├── AdminService.java
-│   │   │           ├── ComplaintServiceImpl.java
-│   │   │           └── ResidentServiceImpl.java
 │   │   │
 │   │   └── resources
 │   │       └── application.properties
@@ -200,7 +189,7 @@ LocalAreaComplaintManagementSystem
 ├── mvnw
 ├── mvnw.cmd
 └── README.md
-
+```
 📦 Package Responsibilities
 
 Package| Responsibility
